@@ -28,13 +28,13 @@ export default function DetectionBreakdown({ stats }) {
   const tampOffset = -(authStroke + suspStroke);
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm transition-all duration-200">
+    <div className="bg-white dark:bg-[#1B2423] border border-[#E5E1D8] dark:border-[#283735] rounded-2xl p-5 shadow-sm transition-all duration-200">
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base font-bold text-[#202B2A] dark:text-[#F4F2ED]">
           Detection Breakdown
         </h2>
-        <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+        <div className="p-1.5 rounded-lg bg-[#247A68]/15 text-[#247A68] dark:text-[#2D937E]">
           <PieChart className="w-4 h-4" />
         </div>
       </div>
@@ -50,15 +50,15 @@ export default function DetectionBreakdown({ stats }) {
             stroke="currentColor"
             strokeWidth={strokeWidth}
             fill="transparent"
-            className="text-slate-100 dark:text-slate-800"
+            className="text-[#E5E1D8] dark:text-[#283735]"
           />
 
-          {/* Authentic (Green) */}
+          {/* Authentic (Sage Green) */}
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#059669"
+            stroke="#788C72"
             strokeWidth={strokeWidth}
             strokeDasharray={`${authStroke} ${circumference - authStroke}`}
             strokeDashoffset={authOffset}
@@ -67,12 +67,12 @@ export default function DetectionBreakdown({ stats }) {
             className="transition-all duration-500 hover:opacity-85 cursor-pointer"
           />
 
-          {/* Suspicious (Orange) */}
+          {/* Suspicious (Amber) */}
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#d97706"
+            stroke="#D6A34A"
             strokeWidth={strokeWidth}
             strokeDasharray={`${suspStroke} ${circumference - suspStroke}`}
             strokeDashoffset={suspOffset}
@@ -81,12 +81,12 @@ export default function DetectionBreakdown({ stats }) {
             className="transition-all duration-500 hover:opacity-85 cursor-pointer"
           />
 
-          {/* Tampered (Red) */}
+          {/* Tampered (Terracotta) */}
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#dc2626"
+            stroke="#D97757"
             strokeWidth={strokeWidth}
             strokeDasharray={`${tampStroke} ${circumference - tampStroke}`}
             strokeDashoffset={tampOffset}
@@ -98,44 +98,44 @@ export default function DetectionBreakdown({ stats }) {
 
         {/* Center Label inside Donut */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">
+          <span className="text-3xl font-extrabold text-[#202B2A] dark:text-[#F4F2ED] tracking-tight leading-none">
             {total}
           </span>
-          <span className="text-[10px] font-mono tracking-widest text-slate-400 dark:text-slate-500 uppercase mt-1">
+          <span className="text-[10px] font-mono tracking-widest text-[#68736E] dark:text-[#9AA7A3] uppercase mt-1">
             DOCUMENTS
           </span>
         </div>
       </div>
 
       {/* Legend Breakdown List */}
-      <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+      <div className="space-y-2.5 pt-3 border-t border-[#E5E1D8] dark:border-[#283735] text-xs">
         <div className="flex items-center justify-between font-medium">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-            <span className="text-slate-700 dark:text-slate-300">Likely Authentic</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#788C72]"></span>
+            <span className="text-[#202B2A] dark:text-[#F4F2ED]">Likely Authentic</span>
           </div>
-          <span className="font-mono font-bold text-slate-900 dark:text-white">
-            {pAuth}% <span className="text-slate-400 dark:text-slate-500 font-normal">({authentic} docs)</span>
+          <span className="font-mono font-bold text-[#202B2A] dark:text-[#F4F2ED]">
+            {pAuth}% <span className="text-[#68736E] dark:text-[#9AA7A3] font-normal">({authentic} docs)</span>
           </span>
         </div>
 
         <div className="flex items-center justify-between font-medium">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <span className="text-slate-700 dark:text-slate-300">Suspicious</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D6A34A]"></span>
+            <span className="text-[#202B2A] dark:text-[#F4F2ED]">Suspicious</span>
           </div>
-          <span className="font-mono font-bold text-slate-900 dark:text-white">
-            {pSusp}% <span className="text-slate-400 dark:text-slate-500 font-normal">({suspicious} docs)</span>
+          <span className="font-mono font-bold text-[#202B2A] dark:text-[#F4F2ED]">
+            {pSusp}% <span className="text-[#68736E] dark:text-[#9AA7A3] font-normal">({suspicious} docs)</span>
           </span>
         </div>
 
         <div className="flex items-center justify-between font-medium">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
-            <span className="text-slate-700 dark:text-slate-300">Potentially Tampered</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D97757]"></span>
+            <span className="text-[#202B2A] dark:text-[#F4F2ED]">Potentially Tampered</span>
           </div>
-          <span className="font-mono font-bold text-slate-900 dark:text-white">
-            {pTamp}% <span className="text-slate-400 dark:text-slate-500 font-normal">({tampered} docs)</span>
+          <span className="font-mono font-bold text-[#202B2A] dark:text-[#F4F2ED]">
+            {pTamp}% <span className="text-[#68736E] dark:text-[#9AA7A3] font-normal">({tampered} docs)</span>
           </span>
         </div>
       </div>

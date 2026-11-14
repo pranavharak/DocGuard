@@ -1,32 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+:root {
+  --font-display: 'DM Sans', sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* User-Specified Coordinated Palette */
+  --bg-primary: #F7F3EA;        /* Warm Cream */
+  --bg-surface: #EFE9DC;        /* Subtle Warm Surface */
+  --bg-card: #FFFFFF;           /* Soft White */
+  --text-plum: #292238;         /* Deep Plum */
+  --text-primary: #292238;      /* Deep Plum for primary text */
+  --text-secondary: #77736F;    /* Muted Grey */
+  --border-color: #E6DFD1;      /* Soft Warm Border */
+  --primary-teal: #167C70;      /* Emerald Teal */
+  --primary-teal-hover: #126359;/* Darker Emerald Teal */
+  --accent-coral: #F07860;      /* Coral */
+  --accent-lavender: #B8A7D9;   /* Soft Lavender */
+  --accent-mustard: #D8A642;    /* Mustard Gold */
+  --accent-sage: #8AA58B;       /* Sage Green */
+  --accent-terracotta: #F07860;
+  --accent-terracotta-hover: #D96048;
+  --color-amber: #D8A642;
+  --color-sage: #8AA58B;
+}
+
+.dark {
+  --bg-primary: #15101E;        /* Deep Obsidian Plum */
+  --bg-surface: #1B1526;        /* Deep Plum Surface */
+  --bg-card: #1F192E;           /* Dark Card */
+  --text-plum: #F7F3EA;         /* Warm Cream on Dark */
+  --text-primary: #F7F3EA;      /* Warm Cream */
+  --text-secondary: #A6A0B2;    /* Muted Lavender Grey */
+  --border-color: #312845;      /* Deep Plum Border */
+  --primary-teal: #1DB09F;      /* Vivid Emerald Teal */
+  --primary-teal-hover: #167C70;
+  --accent-coral: #FF8870;      /* Bright Coral */
+  --accent-lavender: #C6B9E3;   /* Soft Lavender */
+  --accent-mustard: #E6B24A;    /* Mustard Gold */
+  --accent-sage: #97B698;       /* Sage Green */
+  --accent-terracotta: #FF8870;
+  --accent-terracotta-hover: #F07860;
+  --color-amber: #E6B24A;
+  --color-sage: #97B698;
+}
+
+*,
+::before,
+::after {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+code, kbd, samp, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
 @layer base {
   body {
-    @apply bg-[#f8fafc] text-slate-800 antialiased font-sans min-h-screen selection:bg-indigo-500 selection:text-white dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.022em;
   }
 }
 
 /* Custom scrollbar styling */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #D9D2C3;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #B8B09F;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #312845;
+  border-radius: 9999px;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #473B63;
+}
+
+/* Smooth scrolling for anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Keyframes for subtle scanning animation */
+@keyframes verticalScan {
+  0% {
+    top: 0%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 96%;
+    opacity: 0.95;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.9;
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+.animate-vertical-scan {
+  animation: verticalScan 4s ease-in-out infinite;
+}
+
+.animate-pulse-subtle {
+  animation: pulseSubtle 3s ease-in-out infinite;
+}
+
+/* Accessibility: disable continuous animations if user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

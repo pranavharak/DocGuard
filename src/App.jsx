@@ -10,17 +10,24 @@ import ForensicViewerModal from './components/ForensicViewerModal';
 import AnalyzeModal from './components/AnalyzeModal';
 import AnalyzeDocumentView from './components/AnalyzeDocumentView';
 import ForensicDetailView from './components/ForensicDetailView';
+import MyDocumentsView from './components/MyDocumentsView';
 import SettingsView from './components/SettingsView';
 import AuthView from './components/AuthView';
-
-const API_BASE_URL = 'http://localhost:5000';
+import LandingPage from './components/LandingPage';
+import { API_BASE_URL } from './config';
 
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem('docguard_token'));
   const [username, setUsername] = useState(() => localStorage.getItem('docguard_user') || 'Researcher');
   
+  // When unauthenticated: null = show LandingPage, 'login' | 'register' | 'forgot' | 'reset' = show AuthView
+  const [authViewMode, setAuthViewMode] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('reset_token')) return 'reset';
+    return null;
+  });
+
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [searchQuery, setSearchQuery] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('docguard_theme') === 'dark');
   const [selectedDocForForensic, setSelectedDocForForensic] = useState(null);
   const [isAnalyzeModalOpen, setIsAnalyzeModalOpen] = useState(false);
@@ -56,6 +63,29 @@ export default function App() {
     }
   }, [isDarkMode]);
 
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem('docguard_token');
+    localStorage.removeItem('docguard_user');
+    setToken(null);
+    setUsername('');
+    setAuthViewMode(null); // Return to public landing page on logout
+    setSelectedDocForForensic(null);
+    setDocuments([]);
+    setStats({
+      totalAnalyzed: 0,
+      likelyAuthentic: 0,
+      suspicious: 0,
+      potentiallyTampered: 0,
+      unclassified: 0,
+      percentages: {
+        likelyAuthentic: 0,
+        suspicious: 0,
+        potentiallyTampered: 0
+      }
+    });
+    setCriticalAlert(null);
+  }, []);
+
   // Fetch Documents and Statistics dynamically from backend
   const fetchDashboardData = useCallback(async () => {
     if (!token) return;
@@ -72,6 +102,12 @@ export default function App() {
           headers: { 'Authorization': `Bearer ${token}` }
         })
       ]);
+
+      // If token is expired or unauthorized, automatically log out
+      if (docsRes.status === 401 || statsRes.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (docsRes.ok) {
         const docsData = await docsRes.json();
@@ -123,7 +159,7 @@ export default function App() {
       setIsLoadingDocs(false);
       setIsLoadingStats(false);
     }
-  }, [token]);
+  }, [token, handleLogout]);
 
   // Trigger initial fetch when token is present, and refresh when dashboard tab is active
   useEffect(() => {
@@ -135,29 +171,8 @@ export default function App() {
   const handleLoginSuccess = (newToken, newUsername) => {
     setToken(newToken);
     setUsername(newUsername);
+    setAuthViewMode(null);
     setActiveTab('dashboard');
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('docguard_token');
-    localStorage.removeItem('docguard_user');
-    setToken(null);
-    setUsername('');
-    setSelectedDocForForensic(null);
-    setDocuments([]);
-    setStats({
-      totalAnalyzed: 0,
-      likelyAuthentic: 0,
-      suspicious: 0,
-      potentiallyTampered: 0,
-      unclassified: 0,
-      percentages: {
-        likelyAuthentic: 0,
-        suspicious: 0,
-        potentiallyTampered: 0
-      }
-    });
-    setCriticalAlert(null);
   };
 
   const handleUploadComplete = (newDoc) => {
@@ -177,6 +192,10 @@ export default function App() {
         const res = await fetch(`${API_BASE_URL}/dashboard/analysis/${docId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
+        if (res.status === 401) {
+          handleLogout();
+          return;
+        }
         const data = await res.json();
         if (res.ok && data.message === 'success' && data.document) {
           const detailedDoc = data.document;
@@ -205,18 +224,66 @@ export default function App() {
     }
   };
 
-  // Protected Route Check: If not logged in, render AuthView (Login/Register)
+  const handleDeleteDocument = async (doc) => {
+    const docId = doc.id || doc.raw?._id;
+    if (!docId) return;
+
+    const res = await fetch(`${API_BASE_URL}/dashboard/document/${docId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (res.status === 401) {
+      handleLogout();
+      return;
+    }
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => null);
+      throw new Error(errJson?.message || `Failed to delete document (HTTP ${res.status})`);
+    }
+
+    setDocuments((prev) => prev.filter((d) => (d.id || d.raw?._id) !== docId));
+    if (selectedDocForForensic && (selectedDocForForensic.id || selectedDocForForensic.raw?._id) === docId) {
+      setSelectedDocForForensic(null);
+    }
+    fetchDashboardData();
+  };
+
+  // Public Landing Page vs Auth Portal vs Authenticated App
   if (!token) {
-    return <AuthView onLoginSuccess={handleLoginSuccess} />;
+    if (authViewMode === null) {
+      return (
+        <LandingPage
+          onNavigateSignIn={() => setAuthViewMode('login')}
+          onNavigateSignUp={() => setAuthViewMode('register')}
+          isDarkMode={isDarkMode}
+          setIsDarkMode={setIsDarkMode}
+        />
+      );
+    }
+    return (
+      <AuthView
+        onLoginSuccess={handleLoginSuccess}
+        initialMode={authViewMode}
+        onBackToLanding={() => setAuthViewMode(null)}
+      />
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200">
+    <div className="flex min-h-screen bg-[#F4F2ED] dark:bg-[#121817] text-[#202B2A] dark:text-[#F4F2ED] font-sans transition-colors duration-200">
       
       {/* Sidebar (Desktop + Mobile Drawer) */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          if (tab === 'documents') {
+            // When user explicitly clicks "My Documents" in sidebar, show documents overview list
+            setSelectedDocForForensic(null);
+          }
+          setActiveTab(tab);
+        }}
         documentCount={documents.length}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
@@ -227,8 +294,7 @@ export default function App() {
         
         {/* Top Header */}
         <Header
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          activeTab={activeTab}
           isDarkMode={isDarkMode}
           setIsDarkMode={setIsDarkMode}
           setIsMobileMenuOpen={setIsMobileMenuOpen}
@@ -267,11 +333,10 @@ export default function App() {
               {/* Section 3: Two Column Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
-                {/* Left 7 Columns (Recent Documents Table) */}
+                {/* Left 8 Columns (Recent Documents Table) */}
                 <div className="lg:col-span-8">
                   <RecentDocumentsTable
                     documents={documents}
-                    searchQuery={searchQuery}
                     onSelectDocument={(doc) => handleOpenForensicInspection(doc)}
                   />
                 </div>
@@ -296,10 +361,20 @@ export default function App() {
           )}
 
           {activeTab === 'documents' && (
-            <ForensicDetailView
-              documentData={selectedDocForForensic || documents[0]}
-              onBack={() => setActiveTab('dashboard')}
-            />
+            selectedDocForForensic ? (
+              <ForensicDetailView
+                documentData={selectedDocForForensic}
+                onBack={() => setSelectedDocForForensic(null)}
+                onDeleteDocument={handleDeleteDocument}
+              />
+            ) : (
+              <MyDocumentsView
+                documents={documents}
+                onSelectDocument={(doc) => handleOpenForensicInspection(doc)}
+                onDeleteDocument={handleDeleteDocument}
+                onNavigateToUpload={() => setActiveTab('analyze')}
+              />
+            )
           )}
 
           {activeTab === 'settings' && (

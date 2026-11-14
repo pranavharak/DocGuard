@@ -11,11 +11,14 @@ import {
   EyeOff,
   Info,
   Zap,
-  Layers
+  Layers,
+  Trash2,
+  Loader2
 } from 'lucide-react';
 import { gsap } from 'gsap';
+import { API_BASE_URL } from '../config';
 
-export default function ForensicDetailView({ documentData, onBack }) {
+export default function ForensicDetailView({ documentData, onBack, onDeleteDocument }) {
   const [zoomLevel, setZoomLevel] = useState(100);
   const [activeTab, setActiveTab] = useState('findings'); // 'findings' | 'ocr' | 'details'
   const [activeFindingId, setActiveFindingId] = useState(1);
@@ -23,6 +26,22 @@ export default function ForensicDetailView({ documentData, onBack }) {
   const [showOverlays, setShowOverlays] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!onDeleteDocument) return;
+    try {
+      setIsDeleting(true);
+      await onDeleteDocument(documentData);
+      setShowDeleteModal(false);
+      if (onBack) onBack();
+    } catch (err) {
+      alert('Could not delete document: ' + err.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const handleDownloadReport = async () => {
     try {
@@ -33,7 +52,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
       if (!docId) {
         throw new Error('Document ID is required to generate the report.');
       }
-      const res = await fetch(`http://localhost:5000/dashboard/document/${docId}/report`, {
+      const res = await fetch(`${API_BASE_URL}/dashboard/document/${docId}/report`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -71,9 +90,11 @@ export default function ForensicDetailView({ documentData, onBack }) {
   const docType = documentData?.type || documentData?.fileType || documentData?.raw?.fileType || 'Document Inspection';
   
   // Resolve accessible file URL
-  const fileUrl = documentData?.fileUrl || documentData?.raw?.fileUrl || (
-    documentData?.raw?.filePath ? `http://localhost:5000/uploads/${documentData.raw.filePath.split(/[/\\]/).pop()}` : null
-  );
+  const docId = documentData?.id || documentData?.raw?._id || documentData?._id;
+  const token = localStorage.getItem('docguard_token');
+  const fileUrl = documentData?.fileUrl 
+    ? (documentData.fileUrl.startsWith('http') ? documentData.fileUrl : `${API_BASE_URL}${documentData.fileUrl}${token ? `?token=${token}` : ''}`)
+    : (docId ? `${API_BASE_URL}/dashboard/document/${docId}/file${token ? `?token=${token}` : ''}` : null);
 
   const isPdf = docName.toLowerCase().endsWith('.pdf') || (documentData?.fileType || '').includes('pdf');
 
@@ -196,7 +217,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
     <div className="space-y-6 animate-fadeIn pb-12">
       
       {/* Top Banner: Analysis Result & Metrics */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm transition-colors space-y-4">
+      <div className="bg-white dark:bg-[#0D1B2E] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-3xl p-4 sm:p-6 shadow-sm transition-colors space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           
           {/* Result Badge Card */}
@@ -213,14 +234,14 @@ export default function ForensicDetailView({ documentData, onBack }) {
           {/* Document File Info */}
           <div className="lg:col-span-5 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight break-all">
+              <h2 className="text-lg sm:text-xl font-black text-[#172033] dark:text-white tracking-tight break-all">
                 {docName}
               </h2>
               <span className={`text-xs font-bold ${style.badgeBg} px-2.5 py-0.5 rounded-full border`}>
                 {style.badge}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium">
               {docType} • Analyzed on {documentData?.date || 'Today'}
             </p>
           </div>
@@ -229,7 +250,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
           <div className="lg:col-span-3 flex flex-wrap items-center justify-start lg:justify-end gap-3 sm:gap-4">
             
             {/* Risk Gauge */}
-            <div className="flex-1 sm:flex-initial flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+            <div className="flex-1 sm:flex-initial flex items-center gap-2.5 bg-[#F5F7FB] dark:bg-slate-800/60 px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] dark:border-[#1E3A5F]">
               <div className="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                   <path
@@ -274,7 +295,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
             </div>
 
             {/* Confidence Gauge */}
-            <div className="flex-1 sm:flex-initial flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+            <div className="flex-1 sm:flex-initial flex items-center gap-2.5 bg-[#F5F7FB] dark:bg-slate-800/60 px-3.5 py-2.5 rounded-2xl border border-[#E2E8F0] dark:border-[#1E3A5F]">
               <div className="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                   <path
@@ -337,7 +358,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
         <div className="lg:col-span-8 space-y-4">
           
           {/* Zoom, Overlay & Laser Toolbar */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium shadow-sm transition-colors">
+          <div className="bg-white dark:bg-[#0D1B2E] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-medium shadow-sm transition-colors">
             <div className="flex items-center gap-2">
               <span className="text-slate-500 font-mono">Zoom:</span>
               <button
@@ -509,7 +530,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
           </div>
 
           {/* Color Key Legend */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-semibold shadow-sm transition-colors">
+          <div className="bg-white dark:bg-[#0D1B2E] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-semibold shadow-sm transition-colors">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
               <span className="text-slate-700 dark:text-slate-300">Red = High Risk</span>
@@ -528,7 +549,7 @@ export default function ForensicDetailView({ documentData, onBack }) {
 
         {/* Right Column: Inspection Findings & Sidebar */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm transition-colors space-y-5">
+          <div className="bg-white dark:bg-[#0D1B2E] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-3xl p-4 sm:p-6 shadow-sm transition-colors space-y-5">
             
             {/* Sidebar Tabs */}
             <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl text-[11px] sm:text-xs font-bold">
@@ -537,8 +558,8 @@ export default function ForensicDetailView({ documentData, onBack }) {
                 onClick={() => setActiveTab('findings')}
                 className={`py-2 px-1 rounded-xl transition-all inline-flex items-center justify-center gap-1 ${
                   activeTab === 'findings'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                    ? 'bg-white dark:bg-[#0D1B2E] text-[#172033] dark:text-white shadow-sm'
+                    : 'text-[#64748B] hover:text-[#172033] dark:hover:text-slate-300'
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
@@ -553,8 +574,8 @@ export default function ForensicDetailView({ documentData, onBack }) {
                 onClick={() => setActiveTab('ocr')}
                 className={`py-2 px-1 rounded-xl transition-all inline-flex items-center justify-center gap-1 ${
                   activeTab === 'ocr'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                    ? 'bg-white dark:bg-[#0D1B2E] text-[#172033] dark:text-white shadow-sm'
+                    : 'text-[#64748B] hover:text-[#172033] dark:hover:text-slate-300'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -566,8 +587,8 @@ export default function ForensicDetailView({ documentData, onBack }) {
                 onClick={() => setActiveTab('details')}
                 className={`py-2 px-1 rounded-xl transition-all inline-flex items-center justify-center gap-1 ${
                   activeTab === 'details'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+                    ? 'bg-white dark:bg-[#0D1B2E] text-[#172033] dark:text-white shadow-sm'
+                    : 'text-[#64748B] hover:text-[#172033] dark:hover:text-slate-300'
                 }`}
               >
                 <Info className="w-3.5 h-3.5 shrink-0" />
@@ -579,8 +600,8 @@ export default function ForensicDetailView({ documentData, onBack }) {
             {activeTab === 'findings' && (
               <div className="space-y-4">
                 
-                <div className="flex flex-wrap items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 pb-2 gap-1">
-                  <span className="font-extrabold uppercase text-slate-400 font-mono tracking-wider">
+                <div className="flex flex-wrap items-center justify-between text-xs border-b border-[#E2E8F0] dark:border-[#1E3A5F] pb-2 gap-1">
+                  <span className="font-extrabold uppercase text-[#64748B] dark:text-slate-400 font-mono tracking-wider">
                     IDENTIFIED IRREGULARITIES
                   </span>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
@@ -630,9 +651,9 @@ export default function ForensicDetailView({ documentData, onBack }) {
                         </div>
 
                         {/* What was detected */}
-                        <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 text-xs space-y-1">
-                          <p className="font-bold text-slate-800 dark:text-slate-200">What we detected:</p>
-                          <p className="text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+                        <div className="bg-white/80 dark:bg-[#0D1B2E]/80 p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#1E3A5F] text-xs space-y-1">
+                          <p className="font-bold text-[#172033] dark:text-slate-200">What we detected:</p>
+                          <p className="text-[#64748B] dark:text-slate-300 leading-relaxed font-sans">
                             {region.detail || region.issue}
                           </p>
                         </div>
@@ -805,24 +826,35 @@ export default function ForensicDetailView({ documentData, onBack }) {
             )}
 
             {/* Bottom Actions */}
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div className="pt-4 border-t border-[#E5E1D8] dark:border-[#283735] space-y-2.5">
               <button
                 type="button"
                 onClick={handleDownloadReport}
                 disabled={isDownloading}
-                className="w-full py-3 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
+                className="w-full py-3 bg-[#247A68] hover:bg-[#1D6455] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md shadow-[#247A68]/20 transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 <span>{isDownloading ? 'Generating Forensic Report...' : 'Download Forensic Report (.PDF)'}</span>
               </button>
 
+              {onDeleteDocument && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="w-full py-2.5 rounded-xl border border-[#D97757]/30 hover:bg-[#D97757]/10 text-[#D97757] font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Document</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onBack}
-                className="w-full py-2.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#F4F2ED] dark:bg-[#121817] hover:bg-[#E5E1D8]/60 dark:hover:bg-[#283735] text-[#202B2A] dark:text-[#F4F2ED] font-bold text-xs rounded-xl border border-[#E5E1D8] dark:border-[#283735] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Dashboard</span>
+                <span>Back to Documents</span>
               </button>
             </div>
 
@@ -830,6 +862,50 @@ export default function ForensicDetailView({ documentData, onBack }) {
         </div>
 
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white dark:bg-[#1B2423] border border-[#E5E1D8] dark:border-[#283735] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#D97757]/15 text-[#D97757] flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-base">
+                  Delete Document
+                </h3>
+                <p className="text-xs text-[#68736E] dark:text-[#9AA7A3]">
+                  Permanent deletion of document and analysis findings.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#68736E] dark:text-[#9AA7A3] leading-relaxed">
+              Are you sure you want to delete <span className="font-bold text-[#202B2A] dark:text-[#F4F2ED] font-mono">{docName}</span>? All extracted OCR tokens, suspicious region bounding coordinates, and metadata logs will be removed.
+            </p>
+
+            <div className="flex items-center justify-end gap-3 pt-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 text-xs font-bold text-[#68736E] dark:text-[#9AA7A3] hover:bg-[#F4F2ED] dark:hover:bg-[#121817] rounded-xl transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#D97757] hover:bg-[#C26647] text-white text-xs font-bold rounded-xl shadow-md transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isDeleting ? 'Deleting...' : 'Delete Permanently'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

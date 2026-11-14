@@ -15,6 +15,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { gsap } from 'gsap';
+import { API_BASE_URL } from '../config';
 
 export default function AnalyzeDocumentView({ onStartAnalysis }) {
   const [selectedCategory, setSelectedCategory] = useState('educational'); // 'educational' | 'other'
@@ -133,7 +134,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
 
       // Step 1: Upload document
       setAnalysisProgress(20);
-      const uploadRes = await fetch('http://localhost:5000/dashboard/upload', {
+      const uploadRes = await fetch(`${API_BASE_URL}/dashboard/upload`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData
@@ -176,7 +177,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
 
       // Step 3-7: Trigger Analysis API POST /dashboard/analyze/:id
       const docId = uploadData.document._id;
-      const analyzeRes = await fetch(`http://localhost:5000/dashboard/analyze/${docId}`, {
+      const analyzeRes = await fetch(`${API_BASE_URL}/dashboard/analyze/${docId}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -272,10 +273,10 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
             AI DOCUMENT VERIFICATION
           </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172033] dark:text-white tracking-tight">
           Analyze Document
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
           Upload an educational or official document to automatically detect alterations, suspicious font changes, and tampering via AI-assisted assessment.
         </p>
       </div>
@@ -287,17 +288,17 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
         <div className="lg:col-span-8 space-y-6">
           
           {/* STEP 1: SELECT DOCUMENT CATEGORY */}
-          <div className="gsap-step-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm transition-colors">
+          <div className="gsap-step-card bg-white dark:bg-[#0D1B2E] border border-[#E2E8F0] dark:border-[#1E3A5F] rounded-3xl p-6 shadow-sm transition-colors">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-[#172554] text-white font-extrabold text-sm flex items-center justify-center">
                   1
                 </span>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-wide uppercase font-mono">
+                <h3 className="font-extrabold text-[#172033] dark:text-white text-sm sm:text-base tracking-wide uppercase font-mono">
                   SELECT DOCUMENT CATEGORY
                 </h3>
               </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span className="text-xs text-[#64748B] dark:text-slate-400 font-medium">
                 Select category to optimize verification
               </span>
             </div>
@@ -307,16 +308,16 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
               <button
                 type="button"
                 onClick={() => handleSelectCategory('educational')}
-                className={`p-5 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                   selectedCategory === 'educational'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 shadow-md shadow-indigo-600/10'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'
+                    ? 'border-[#247A68] bg-[#247A68]/10 shadow-sm'
+                    : 'border-[#E5E1D8] dark:border-[#283735] hover:border-slate-300 dark:hover:border-slate-600 bg-[#F4F2ED]/50 dark:bg-[#121817]/40'
                 }`}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                     selectedCategory === 'educational'
-                      ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300'
+                      ? 'bg-[#247A68]/20 text-[#247A68] dark:text-[#2D937E]'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}>
                     <GraduationCap className="w-5 h-5" />
@@ -324,7 +325,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
 
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
                     selectedCategory === 'educational'
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-[#247A68] text-white'
                       : 'border-2 border-slate-300 dark:border-slate-600'
                   }`}>
                     {selectedCategory === 'educational' && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
@@ -332,10 +333,10 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                 </div>
 
                 <div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                  <h4 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-base">
                     Educational Document
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs text-[#68736E] dark:text-[#9AA7A3] mt-1 leading-relaxed">
                     Transcripts, marksheet tables, certificates, and academic seals.
                   </p>
                 </div>
@@ -345,16 +346,16 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
               <button
                 type="button"
                 onClick={() => handleSelectCategory('other')}
-                className={`p-5 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                   selectedCategory === 'other'
-                    ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 shadow-md shadow-indigo-600/10'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'
+                    ? 'border-[#247A68] bg-[#247A68]/10 shadow-sm'
+                    : 'border-[#E5E1D8] dark:border-[#283735] hover:border-slate-300 dark:hover:border-slate-600 bg-[#F4F2ED]/50 dark:bg-[#121817]/40'
                 }`}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                     selectedCategory === 'other'
-                      ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300'
+                      ? 'bg-[#247A68]/20 text-[#247A68] dark:text-[#2D937E]'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}>
                     <FileText className="w-5 h-5" />
@@ -362,7 +363,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
 
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
                     selectedCategory === 'other'
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-[#247A68] text-white'
                       : 'border-2 border-slate-300 dark:border-slate-600'
                   }`}>
                     {selectedCategory === 'other' && <CheckCircle2 className="w-4 h-4 stroke-[3]" />}
@@ -370,10 +371,10 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                 </div>
 
                 <div>
-                  <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                  <h4 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-base">
                     Other Document
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs text-[#68736E] dark:text-[#9AA7A3] mt-1 leading-relaxed">
                     Commercial invoices, receipts, legal contracts, and official notices.
                   </p>
                 </div>
@@ -382,24 +383,24 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
           </div>
 
           {/* STEP 2: SELECT DOCUMENT TYPE */}
-          <div className="gsap-step-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm transition-colors">
+          <div className="gsap-step-card bg-white dark:bg-[#1B2423] border border-[#E5E1D8] dark:border-[#283735] rounded-3xl p-6 shadow-sm transition-colors">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-[#247A68] text-white font-extrabold text-sm flex items-center justify-center">
                   2
                 </span>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-wide uppercase font-mono">
+                <h3 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-sm sm:text-base tracking-wide uppercase font-mono">
                   SELECT DOCUMENT TYPE
                 </h3>
               </div>
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline">
+              <span className="text-xs font-semibold text-[#247A68] dark:text-[#2D937E] cursor-pointer hover:underline">
                 Educational Presets
               </span>
             </div>
 
             <div className="space-y-3">
               <div>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-[#68736E] dark:text-[#9AA7A3] mb-2">
                   Educational Options:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -414,10 +415,10 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                       key={type}
                       type="button"
                       onClick={() => setSelectedType(type)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         selectedType === type
-                          ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-[#247A68] text-white shadow-sm'
+                          : 'bg-[#F4F2ED] dark:bg-[#121817] text-[#68736E] dark:text-[#9AA7A3] hover:text-[#202B2A] dark:hover:text-[#F4F2ED] border border-[#E5E1D8] dark:border-[#283735]'
                       }`}
                     >
                       {type === 'BE/Degree Marksheet' ? `• ${type}` : type}
@@ -427,7 +428,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
               </div>
 
               <div className="pt-2">
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+                <p className="text-xs font-semibold text-[#68736E] dark:text-[#9AA7A3] mb-2">
                   Other Options:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -436,10 +437,10 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                       key={type}
                       type="button"
                       onClick={() => setSelectedType(type)}
-                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         selectedType === type
-                          ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          ? 'bg-[#247A68] text-white shadow-sm'
+                          : 'bg-[#F4F2ED] dark:bg-[#121817] text-[#68736E] dark:text-[#9AA7A3] hover:text-[#202B2A] dark:hover:text-[#F4F2ED] border border-[#E5E1D8] dark:border-[#283735]'
                       }`}
                     >
                       {type}
@@ -451,17 +452,17 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
           </div>
 
           {/* STEP 3: UPLOAD DOCUMENT */}
-          <div className="gsap-step-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm transition-colors space-y-4">
+          <div className="gsap-step-card bg-white dark:bg-[#1B2423] border border-[#E5E1D8] dark:border-[#283735] rounded-3xl p-6 shadow-sm transition-colors space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-[#247A68] text-white font-extrabold text-sm flex items-center justify-center">
                   3
                 </span>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-wide uppercase font-mono">
+                <h3 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-sm sm:text-base tracking-wide uppercase font-mono">
                   UPLOAD DOCUMENT
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+              <span className="inline-flex items-center gap-1 text-xs text-[#788C72] dark:text-[#8DA386] font-medium bg-[#788C72]/15 px-2.5 py-1 rounded-full border border-[#788C72]/30">
                 <Lock className="w-3 h-3" />
                 Secure & Confidential
               </span>
@@ -471,7 +472,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
             <div 
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
-              className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-8 text-center bg-slate-50/50 dark:bg-slate-800/20 transition-colors relative"
+              className="border-2 border-dashed border-[#E5E1D8] dark:border-[#283735] hover:border-[#247A68] dark:hover:border-[#2D937E] rounded-2xl p-8 text-center bg-[#F4F2ED]/60 dark:bg-[#121817]/40 transition-colors relative"
             >
               <input
                 type="file"
@@ -479,41 +480,41 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                 onChange={handleFileChange}
                 className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               />
-              <div className="w-14 h-14 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
+              <div className="w-14 h-14 rounded-full bg-[#247A68]/15 text-[#247A68] dark:text-[#2D937E] flex items-center justify-center mx-auto mb-3">
                 <UploadCloud className="w-7 h-7" />
               </div>
-              <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+              <h4 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-base">
                 Upload your document
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Drag and drop or <span className="text-indigo-600 dark:text-indigo-400 font-bold underline">browse your files</span>
+              <p className="text-xs text-[#68736E] dark:text-[#9AA7A3] mt-1">
+                Drag and drop or <span className="text-[#247A68] dark:text-[#2D937E] font-bold underline">browse your files</span>
               </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2 font-mono">
+              <p className="text-[11px] text-[#68736E] dark:text-[#9AA7A3] mt-2 font-mono">
                 PDF, JPG and PNG supported (Max 20MB)
               </p>
             </div>
 
             {/* Attached File Preview Bar */}
             {attachedFile && (
-              <div className="bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-4 flex items-center justify-between gap-4">
+              <div className="bg-[#247A68]/10 border border-[#247A68]/20 rounded-2xl p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
                   {/* File Icon */}
-                  <div className="w-10 h-12 bg-rose-500 rounded-lg flex flex-col items-center justify-center text-white shrink-0 shadow-sm relative overflow-hidden">
+                  <div className="w-10 h-12 bg-[#247A68] rounded-lg flex flex-col items-center justify-center text-white shrink-0 shadow-sm relative overflow-hidden">
                     <File className="w-5 h-5" />
-                    <span className="text-[9px] font-extrabold font-mono uppercase mt-0.5">PDF</span>
+                    <span className="text-[9px] font-extrabold font-mono uppercase mt-0.5">FILE</span>
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h5 className="font-extrabold text-slate-900 dark:text-white text-sm truncate">
+                      <h5 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-sm truncate">
                         {attachedFile.name}
                       </h5>
-                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                      <span className="text-[11px] font-semibold text-[#788C72] dark:text-[#8DA386] bg-[#788C72]/15 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         {attachedFile.status}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                    <p className="text-xs text-[#68736E] dark:text-[#9AA7A3] mt-0.5 font-mono">
                       {attachedFile.size} • {attachedFile.type}
                     </p>
                   </div>
@@ -522,7 +523,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
                 <button
                   type="button"
                   onClick={() => setAttachedFile(null)}
-                  className="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center border border-slate-200 dark:border-slate-700 transition-colors shrink-0"
+                  className="w-9 h-9 rounded-xl bg-white dark:bg-[#121817] text-[#D97757] hover:bg-[#D97757]/10 flex items-center justify-center border border-[#E5E1D8] dark:border-[#283735] transition-colors shrink-0 cursor-pointer"
                   title="Remove document"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -536,24 +537,24 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
 
         {/* Right Column: Dynamic Analysis Steps & Progress Sidebar */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="gsap-step-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm transition-colors space-y-6">
+          <div className="gsap-step-card bg-white dark:bg-[#1B2423] border border-[#E5E1D8] dark:border-[#283735] rounded-3xl p-6 shadow-sm transition-colors space-y-6">
             
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div className="flex items-center justify-between border-b border-[#E5E1D8] dark:border-[#283735] pb-4">
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${
-                  pipelineStatus === 'in-progress' ? 'bg-indigo-600 animate-ping' :
-                  pipelineStatus === 'completed' ? 'bg-emerald-500' :
-                  pipelineStatus === 'failed' ? 'bg-rose-500' : 'bg-slate-400'
+                  pipelineStatus === 'in-progress' ? 'bg-[#247A68] animate-ping' :
+                  pipelineStatus === 'completed' ? 'bg-[#788C72]' :
+                  pipelineStatus === 'failed' ? 'bg-[#D97757]' : 'bg-slate-400'
                 }`}></span>
-                <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
+                <h3 className="font-extrabold text-[#202B2A] dark:text-[#F4F2ED] text-base">
                   Analysis Pipeline
                 </h3>
               </div>
               <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                pipelineStatus === 'in-progress' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' :
-                pipelineStatus === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' :
-                pipelineStatus === 'failed' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' :
+                pipelineStatus === 'in-progress' ? 'bg-[#247A68]/15 text-[#247A68] dark:text-[#2D937E]' :
+                pipelineStatus === 'completed' ? 'bg-[#788C72]/15 text-[#788C72] dark:text-[#8DA386]' :
+                pipelineStatus === 'failed' ? 'bg-[#D97757]/15 text-[#D97757]' :
                 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
               }`}>
                 {pipelineStatus === 'in-progress' ? 'In Progress' :
@@ -679,12 +680,12 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div className="pt-4 border-t border-[#E5E1D8] dark:border-[#283735] space-y-2.5">
               <button
                 type="button"
                 onClick={handleStartScan}
                 disabled={isAnalyzing}
-                className="w-full py-3 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-slate-900 font-extrabold text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
+                className="w-full py-3 bg-[#247A68] hover:bg-[#1D6455] text-white font-extrabold text-sm rounded-xl shadow-md shadow-[#247A68]/20 transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
               >
                 <span>{isAnalyzing ? 'Analyzing Document...' : 'Analyze Document'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -693,7 +694,7 @@ export default function AnalyzeDocumentView({ onStartAnalysis }) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#F4F2ED] dark:bg-[#121817] hover:bg-[#E5E1D8]/60 dark:hover:bg-[#283735] text-[#202B2A] dark:text-[#F4F2ED] font-bold text-xs rounded-xl border border-[#E5E1D8] dark:border-[#283735] transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <File className="w-3.5 h-3.5" />
                 <span>Upload Another</span>
