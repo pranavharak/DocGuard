@@ -1,3 +1,4 @@
+const http = require('http');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
@@ -5,12 +6,20 @@ const FormData = require('form-data');
 const mongoose = require('mongoose');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
-const BASE_URL = 'http://localhost:5000';
+const { app } = require('../server');
+const TEST_PORT = 5056;
+const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
 
 async function runTestSuite() {
   console.log('====================================================');
   console.log('DOCUGUARD AI — DASHBOARD STATISTICS TEST SUITE');
   console.log('====================================================\n');
+
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(TEST_PORT, resolve));
+  console.log(`[Test Server] Listening on ${BASE_URL}\n`);
+
+  try {
 
   // Connect to DB for direct ground truth comparison
   await mongoose.connect(process.env.MONGO_URI);
@@ -231,6 +240,11 @@ async function runTestSuite() {
   console.log('====================================================');
   console.log('ALL TESTS PASSED SUCCESSFULLY! 🎯');
   console.log('====================================================');
+
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    console.log('[Test Server] Stopped cleanly.');
+  }
 
   await mongoose.disconnect();
 }

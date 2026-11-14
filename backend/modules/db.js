@@ -29,15 +29,19 @@ const documentSchema = new mongoose.Schema({
   explanation: { type: String, default: "" },
   recommendation: { type: String, default: "" },
   analysis: { type: Object, default: {} }
-});
+}, { timestamps: true });
 
 // User Schema
 const userSchema = new mongoose.Schema({
-  username: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
+  username: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true },
+  role: { type: String, default: "Researcher" },
+  resetPasswordToken: { type: String },   // stores SHA-256 hash of raw token
+  resetPasswordExpires: { type: Date },
+  resetPasswordUsed: { type: Boolean, default: false },
   documents: [documentSchema]
-});
+}, { timestamps: true });
 
 const User = mongoose.model("User", userSchema);
 
@@ -178,6 +182,78 @@ const delete_document = async (uemail, docIdentifier) => {
   }
 };
 
+const updateUserProfile = async (uemail, { username, role }) => {
+  try {
+    const user = await User.findOne({ email: uemail });
+    if (!user) return null;
+    if (username) user.username = username.trim();
+    if (role !== undefined) user.role = role.trim();
+    await user.save();
+    return user;
+  } catch (err) {
+    console.log(err);
+    return null;
+  }
+};
+
+const updateUserPassword = async (uemail, newHashedPassword) => {
+  try {
+    const user = await User.findOne({ email: uemail });
+    if (!user) return false;
+    user.password = newHashedPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    user.resetPasswordUsed = true;   // mark token consumed — prevents replay
+    await user.save();
+    return true;
+  } catch (err) {
+    console.log(err);
+    return false;
+  }
+};
+
+const setPasswordResetToken = async (uemail, tokenHash, expiresAt) => {
+  try {
+    const user = await User.findOne({ email: uemail });
+    if (!user) return false;
+    user.resetPasswordToken = tokenHash;    // always store the hash, never the raw token
+    user.resetPasswordExpires = expiresAt;
+    user.resetPasswordUsed = false;         // invalidate any previous use flag
+    await user.save();
+    return true;
+  } catch (err) {
+    console.log(err);
+    return false;
+  }
+};
+
+const findUserByResetToken = async (tokenHash) => {
+  try {
+    const user = await User.findOne({
+      resetPasswordToken: tokenHash,
+      resetPasswordExpires: { $gt: new Date() },
+      resetPasswordUsed: { $ne: true }
+    });
+    return user;
+  } catch (err) {
+    console.log(err);
+    return null;
+  }
+};
+
+const deleteUserAccount = async (uemail) => {
+  try {
+    const user = await User.findOne({ email: uemail });
+    if (!user) return false;
+    const deletedDocs = user.documents || [];
+    await User.deleteOne({ email: uemail });
+    return { success: true, deletedDocs };
+  } catch (err) {
+    console.log(err);
+    return false;
+  }
+};
+
 const classifyVerdict = (result, riskScore) => {
   const lower = (result || '').toLowerCase().trim();
   if (lower.includes('tamper')) return 'potentiallyTampered';
@@ -276,6 +352,11 @@ module.exports = {
   update_document_status,
   update_document_analysis,
   delete_document,
+  updateUserProfile,
+  updateUserPassword,
+  setPasswordResetToken,
+  findUserByResetToken,
+  deleteUserAccount,
   classifyVerdict,
   calculateUserStats
 };
