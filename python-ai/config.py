@@ -20,7 +20,16 @@ PDF_RENDER_DPI = 150
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEIGHTS_DIR = os.path.join(BASE_DIR, "weights")
 MODEL_WEIGHTS_PATH = os.path.join(WEIGHTS_DIR, "doc_tampering_model.pth")
+BACKBONE_WEIGHTS_PATH = os.path.join(WEIGHTS_DIR, "checkpoint_latest.pth")
+HEAD_WEIGHTS_PATH = os.path.join(WEIGHTS_DIR, "best_head.pth")
+STANDARDIZER_PATH = os.path.join(WEIGHTS_DIR, "standardizer_state.json")
 DEVICE = os.getenv("DEVICE", "cpu")
+
+# FB-HPC Detection & Localization Thresholds
+CLASSIFICATION_THRESHOLD = float(os.getenv("CLASSIFICATION_THRESHOLD", "0.55"))
+SUSPICIOUS_LOWER_THRESHOLD = float(os.getenv("SUSPICIOUS_LOWER_THRESHOLD", "0.45"))
+LOCALIZATION_THRESHOLD = float(os.getenv("LOCALIZATION_THRESHOLD", "0.50"))
+MIN_CONTOUR_AREA_PIXELS = int(os.getenv("MIN_CONTOUR_AREA_PIXELS", "50"))
 
 # System Tesseract Path Check
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe")
